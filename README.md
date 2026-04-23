@@ -1,66 +1,52 @@
-# FGSM(Fast Gradient Sign Method)
-<br>
+# MNIST 对抗样本生成与对抗训练实验
 
-### Overview 
-Simple pytorch implementation of FGSM and I-FGSM  
-(FGSM : [explaining and harnessing adversarial examples, Goodfellow et al.])  
-(I-FGSM : [adversarial examples in the physical world, Kurakin et al.])  
-![overview](misc/overview.PNG)
-#### FGSM
-![FGSM](misc/FGSM.PNG)
-#### I-FGSM
-![IFGSM](misc/IFGSM.PNG)
-<br>
+本项目基于 PyTorch 实现 MNIST 分类模型的对抗攻击与对抗训练，支持 FGSM/PGD 两种主流攻击算法，可用于验证深度学习模型的鲁棒性。
 
-### Dependencies
-```
-python 3.6.4
-pytorch 0.3.1.post2
-visdom(optional)
-tensorboardX(optional)
-tensorflow(optional)
-```
-<br>
+## 目录结构
 
-### Usage
-1. train a simple MNIST classifier
-```
-python main.py --mode train --env_name [NAME]
-```
-2. load trained classifier, generate adversarial examples, and then see outputs in the output directory
-```
-python main.py --mode generate --iteration 1 --epsilon 0.03 --env_name [NAME] --load_ckpt best_acc.tar
-```
-3. for a targeted attack, indicate target class number using ```--target``` argument(default is -1 for a non-targeted attack)
-```
-python main.py --mode generate --iteration 1 --epsilon 0.03 --target 3 --env_name [NAME] --load_ckpt best_acc.tar
-```
-<br>
+./  
+├── main.py # 入口文件  
+├── solver.py # 训练、攻击核心逻辑  
+├── adversary.py  
+├── cleaner.py  
+├── checkpoints/ # 模型权重（可自创env_name目录）  
+├── output/ # 对抗样本对比图  
+├── utils/ # 工具函数  
+└── models/ # 模型定义
 
-### Results
-#### Non-targeted attack
-from the left, legitimate examples, perturbed examples, and indication of perturbed images that changed predictions of the classifier, respectively
-1. non-targeted attack, iteration : 1, epsilon : 0.03
-![non-targeted1](misc/nontargeted_1.PNG)
-2. non-targeted attack, iteration : 5, epsilon : 0.03
-![non-targeted2](misc/nontargeted_2.PNG)
-1. non-targeted attack, iteration : 1, epsilon : 0.5
-![non-targeted3](misc/nontargeted_3.PNG)
-<br>
+## 使用方法
 
-#### Targeted attack
-from the left, legitimate examples, perturbed examples, and indication of perturbed images that led the classifier to predict an input as the target, respectively
-1. targeted attack(9), iteration : 1, epsilon : 0.03
-![targeted1](misc/targetd_9_1.PNG)
-2. targeted attack(9), iteration : 5, epsilon : 0.03
-![targeted2](misc/targetd_9_2.PNG)
-1. targeted attack(9), iteration : 1, epsilon : 0.5
-![targeted3](misc/targetd_9_3.PNG)
-<br>
+1. 训练基础模型
 
-### References
-1. explaining and harnessing adversarial examples, Goodfellow et al.
-2. adversarial examples in the physical world, Kurakin et al.
+```bash
+   python main.py --mode train --env_name [NAME]
+```
 
-[explaining and harnessing adversarial examples, Goodfellow et al.]: https://arxiv.org/abs/1412.6572
-[adversarial examples in the physical world, Kurakin et al.]: http://arxiv.org/abs/1607.02533
+2. 生成对抗样本（非定向）
+
+```bash
+   python main.py --mode generate --attack_type PGD/FGSM --epsilon 0.05 --iteration 15 --env_name [NAME] --load_ckpt best_acc.tar
+```
+
+3. 定向对抗攻击
+
+```bash
+   python main.py --mode generate --attack_type PGD/FGSM--epsilon 0.05 --target 3 --env_name [NAME] --load_ckpt best_acc.tar
+```
+
+4. 对抗训练（提升鲁棒性）
+
+```bash
+   python main.py --mode adv_train --attack_type PGD/FGSM --epsilon 0.05 --iteration 15 --env_name [NAME]
+```
+
+## 对抗训练核心步骤
+
+1.  训练基础 MNIST 分类模型；
+2.  加载模型，用 PGD 生成对抗样本；
+3.  将原图与对抗样本拼接，进行联合训练；
+4.  测试模型在干净样本与对抗样本上的表现。
+
+- 支持攻击类型：FGSM、PGD
+- 支持非定向/定向攻击（`--target` 指定目标类别）
+- 自动保存最优模型与可视化结果

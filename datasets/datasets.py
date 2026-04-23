@@ -20,7 +20,8 @@ def return_data(args):
                                     ])
 
     if 'MNIST' in name:
-        root = os.path.join(dset_dir, 'MNIST')
+        # root = os.path.join(dset_dir, 'MNIST')
+        root = dset_dir
         train_kwargs = {'root':root, 'train':True, 'transform':transform, 'download':True}
         test_kwargs = {'root':root, 'train':False, 'transform':transform, 'download':False}
         dset = MNIST

@@ -36,9 +36,13 @@ def main(args):
                      target=args.target,
                      epsilon=args.epsilon,
                      alpha=args.alpha,
-                     iteration=args.iteration)
+                     iteration=args.iteration,
+                     attack_type=args.attack_type
+                    )
     elif args.mode == 'universal':
         net.universal(args)
+    elif args.mode == 'adv_train':      # 👈 只加这一行
+        net.adv_train()   
     else: return
 
     print('[*] Finished')
@@ -54,12 +58,12 @@ if __name__ == "__main__":
     parser.add_argument('--target', type=int, default=-1, help='target class for targeted generation')
     parser.add_argument('--eps', type=float, default=1e-9, help='epsilon')
     parser.add_argument('--env_name', type=str, default='main', help='experiment name')
-    parser.add_argument('--dataset', type=str, default='FMNIST', help='dataset type')
+    parser.add_argument('--dataset', type=str, default='MNIST', help='dataset type')
     parser.add_argument('--dset_dir', type=str, default='datasets', help='dataset directory path')
     parser.add_argument('--summary_dir', type=str, default='summary', help='summary directory path')
     parser.add_argument('--output_dir', type=str, default='output', help='output directory path')
     parser.add_argument('--ckpt_dir', type=str, default='checkpoints', help='checkpoint directory path')
-    parser.add_argument('--load_ckpt', type=str, default='', help='')
+    parser.add_argument('--load_ckpt', type=str, default='best_acc.tar', help='')
     parser.add_argument('--cuda', type=str2bool, default=True, help='enable cuda')
     parser.add_argument('--silent', type=str2bool, default=False, help='')
     parser.add_argument('--mode', type=str, default='train', help='train / test / generate / universal')
@@ -67,9 +71,12 @@ if __name__ == "__main__":
     parser.add_argument('--iteration', type=int, default=1, help='the number of iteration for FGSM')
     parser.add_argument('--epsilon', type=float, default=0.03, help='epsilon for FGSM and i-FGSM')
     parser.add_argument('--alpha', type=float, default=2/255, help='alpha for i-FGSM')
-    parser.add_argument('--tensorboard', type=str2bool, default=False, help='enable tensorboard')
+    parser.add_argument('--tensorboard', type=str2bool, default=True, help='enable tensorboard')
     parser.add_argument('--visdom', type=str2bool, default=False, help='enable visdom')
     parser.add_argument('--visdom_port', type=str, default=55558, help='visdom port')
+    parser.add_argument('--attack_type', type=str, default='FGSM', choices=['FGSM', 'PGD'], 
+                        help='attack type: FGSM or PGD')
+    parser.add_argument('--adv_train', type=str2bool, default=False, help='use adversarial training')
     args = parser.parse_args()
 
     main(args)
